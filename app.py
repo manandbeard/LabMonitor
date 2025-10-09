@@ -77,26 +77,28 @@ def init_db():
         )
     ''')
     
-    # Check if default admin exists
-    cursor.execute('SELECT password FROM admins WHERE username = ?', ('admin',))
-    admin = cursor.fetchone()
+    # Migrate ALL admin passwords from plaintext to hashed if needed
+    cursor.execute('SELECT id, username, password FROM admins')
+    admins = cursor.fetchall()
     
-    if admin:
-        # Migrate plaintext password to hashed if needed
-        # Plaintext 'admin123' won't match a 64-char SHA-256 hash
+    migrated_count = 0
+    for admin in admins:
+        # Check if password is plaintext (SHA-256 hash is always 64 chars)
         if len(admin['password']) < 64:
-            cursor.execute(
-                'UPDATE admins SET password = ? WHERE username = ?',
-                (hash_password(admin['password']), 'admin')
-            )
-            print("Migrated admin password to hashed format")
-    else:
-        # Create default admin with hashed password
+            hashed = hash_password(admin['password'])
+            cursor.execute('UPDATE admins SET password = ? WHERE id = ?', (hashed, admin['id']))
+            migrated_count += 1
+    
+    if migrated_count > 0:
+        print(f"Migrated {migrated_count} admin password(s) to hashed format")
+    
+    # Create default admin if no admins exist
+    if len(admins) == 0:
         cursor.execute('''
             INSERT INTO admins (username, password) 
             VALUES ('admin', ?)
         ''', (hash_password('admin123'),))
-        print("Created default admin account")
+        print("Created default admin account (username: admin, password: admin123)")
     
     conn.commit()
     conn.close()

@@ -35,6 +35,10 @@ A Python Flask-based monitoring system for tracking Windows PC lab activities in
    - After logging in, the dashboard will display the **API Key** - copy this key
    - Alternative: Check the server console logs for the API Key
    - You'll need both the URL and API Key for the Windows clients
+   - **Important**: To prevent the API key from changing on server restart:
+     1. Go to Replit "Secrets" tool (lock icon in left sidebar)
+     2. Add a secret: `CLIENT_API_KEY` with the API key value
+     3. This ensures the same key works even after server restarts
 
 ### Setting Up Windows Clients on Lab PCs
 
