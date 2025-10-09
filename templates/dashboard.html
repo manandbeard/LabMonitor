@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Lab Monitor - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h1>PC Lab Activity Monitor</h1>
+            <div class="header-actions">
+                <span>Welcome, {{ session.admin_username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-secondary">Logout</a>
+            </div>
+        </header>
+        
+        <div class="content">
+            <section class="active-sessions">
+                <h2>Currently Active PCs</h2>
+                <div id="active-sessions-list" class="sessions-grid"></div>
+            </section>
+            
+            <section class="filters">
+                <h2>Activity Logs</h2>
+                <div class="filter-controls">
+                    <input type="text" id="filter-pc" placeholder="Filter by PC name">
+                    <input type="text" id="filter-user" placeholder="Filter by username">
+                    <input type="date" id="filter-date">
+                    <button onclick="loadSessions()" class="btn-primary">Search</button>
+                    <button onclick="clearFilters()" class="btn-secondary">Clear</button>
+                </div>
+            </section>
+            
+            <section class="sessions">
+                <div id="sessions-list"></div>
+            </section>
+        </div>
+    </div>
+    
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Session Details</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
