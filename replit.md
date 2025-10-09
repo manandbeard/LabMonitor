@@ -106,8 +106,17 @@ A Flask-based monitoring system for tracking Windows PC lab activities. The syst
 
 ## Recent Changes
 - October 9, 2025: Initial MVP created with all core features
-  - Flask server with admin authentication
+  - Flask server with admin authentication (password hashing with SHA-256)
+  - API key authentication for Windows clients to prevent unauthorized data
   - SQLite database with complete schema
-  - Admin dashboard with real-time monitoring
-  - Windows client script for activity tracking
+  - Admin dashboard with real-time monitoring (auto-refresh every 5-10 seconds)
+  - API key display in dashboard for easy client configuration
+  - Windows client script for activity tracking with API key support
   - Complete documentation and setup instructions
+  
+## Security Implementations
+- Admin passwords hashed using SHA-256
+- API key requirement for all client endpoints (prevents unauthorized data injection)
+- Session-based authentication for admin dashboard
+- API key displayed in admin dashboard and server console
+- Default credentials require change for production use

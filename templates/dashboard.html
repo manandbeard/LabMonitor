@@ -18,6 +18,12 @@
         
         <div class="content">
             <section class="active-sessions">
+                <h2>API Key for Windows Clients</h2>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>Share this key with Windows clients:</strong></p>
+                    <p id="api-key-display" style="font-family: monospace; background: white; padding: 10px; border-radius: 3px; word-break: break-all;">Loading...</p>
+                    <button onclick="copyApiKey()" class="btn-primary" style="margin-top: 10px; width: auto; padding: 8px 20px;">Copy API Key</button>
+                </div>
                 <h2>Currently Active PCs</h2>
                 <div id="active-sessions-list" class="sessions-grid"></div>
             </section>

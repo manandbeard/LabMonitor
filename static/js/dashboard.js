@@ -1,4 +1,27 @@
 let currentSessionId = null;
+let apiKey = null;
+
+async function loadApiKey() {
+    try {
+        const response = await fetch('/api/get-client-key');
+        const data = await response.json();
+        apiKey = data.api_key;
+        document.getElementById('api-key-display').textContent = apiKey;
+    } catch (error) {
+        console.error('Error loading API key:', error);
+        document.getElementById('api-key-display').textContent = 'Error loading API key';
+    }
+}
+
+function copyApiKey() {
+    if (apiKey) {
+        navigator.clipboard.writeText(apiKey).then(() => {
+            alert('API Key copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+        });
+    }
+}
 
 async function loadActiveSessions() {
     try {
@@ -162,7 +185,9 @@ window.onclick = function(event) {
     }
 }
 
+loadApiKey();
 loadActiveSessions();
 loadSessions();
 
 setInterval(loadActiveSessions, 5000);
+setInterval(loadSessions, 10000);

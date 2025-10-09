@@ -27,6 +27,7 @@ except ImportError:
     sys.exit(1)
 
 SERVER_URL = "http://YOUR_REPLIT_URL"
+API_KEY = "YOUR_API_KEY_HERE"
 
 session_id = None
 last_app = None
@@ -84,7 +85,8 @@ def send_login():
             'username': get_username()
         }
         
-        response = requests.post(f"{SERVER_URL}/api/client/login", json=data, timeout=5)
+        headers = {'X-API-Key': API_KEY}
+        response = requests.post(f"{SERVER_URL}/api/client/login", json=data, headers=headers, timeout=5)
         
         if response.status_code == 200:
             result = response.json()
@@ -107,7 +109,8 @@ def send_logout():
     
     try:
         data = {'session_id': session_id}
-        response = requests.post(f"{SERVER_URL}/api/client/logout", json=data, timeout=5)
+        headers = {'X-API-Key': API_KEY}
+        response = requests.post(f"{SERVER_URL}/api/client/logout", json=data, headers=headers, timeout=5)
         
         if response.status_code == 200:
             print("Logout successful!")
@@ -136,7 +139,8 @@ def send_application(app_name, window_title):
             'window_title': window_title
         }
         
-        response = requests.post(f"{SERVER_URL}/api/client/application", json=data, timeout=5)
+        headers = {'X-API-Key': API_KEY}
+        response = requests.post(f"{SERVER_URL}/api/client/application", json=data, headers=headers, timeout=5)
         
         if response.status_code == 200:
             print(f"Logged application: {app_name}")
@@ -162,7 +166,8 @@ def send_website(url, title):
             'title': title
         }
         
-        response = requests.post(f"{SERVER_URL}/api/client/website", json=data, timeout=5)
+        headers = {'X-API-Key': API_KEY}
+        response = requests.post(f"{SERVER_URL}/api/client/website", json=data, headers=headers, timeout=5)
         
         if response.status_code == 200:
             print(f"Logged website: {url}")
@@ -184,6 +189,11 @@ def monitor():
     if SERVER_URL == "http://YOUR_REPLIT_URL":
         print("\nERROR: Please update SERVER_URL in the script with your Flask server address!")
         print("Example: SERVER_URL = 'https://your-repl-name.your-username.repl.co'")
+        sys.exit(1)
+    
+    if API_KEY == "YOUR_API_KEY_HERE":
+        print("\nERROR: Please update API_KEY in the script with your server's API key!")
+        print("Get the API key from the server console or from the admin dashboard.")
         sys.exit(1)
     
     if not send_login():

@@ -4,12 +4,19 @@ import sqlite3
 from datetime import datetime
 import os
 from functools import wraps
+import hashlib
+import secrets
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
 CORS(app)
 
 DATABASE = 'pc_lab_monitor.db'
+API_KEY = os.environ.get('CLIENT_API_KEY', secrets.token_urlsafe(32))
+
+def hash_password(password):
+    """Hash a password using SHA-256."""
+    return hashlib.sha256(password.encode()).hexdigest()
 
 def get_db():
     """Create a database connection."""
@@ -70,11 +77,26 @@ def init_db():
         )
     ''')
     
-    # Create default admin (username: admin, password: admin123)
-    cursor.execute('''
-        INSERT OR IGNORE INTO admins (username, password) 
-        VALUES ('admin', 'admin123')
-    ''')
+    # Check if default admin exists
+    cursor.execute('SELECT password FROM admins WHERE username = ?', ('admin',))
+    admin = cursor.fetchone()
+    
+    if admin:
+        # Migrate plaintext password to hashed if needed
+        # Plaintext 'admin123' won't match a 64-char SHA-256 hash
+        if len(admin['password']) < 64:
+            cursor.execute(
+                'UPDATE admins SET password = ? WHERE username = ?',
+                (hash_password(admin['password']), 'admin')
+            )
+            print("Migrated admin password to hashed format")
+    else:
+        # Create default admin with hashed password
+        cursor.execute('''
+            INSERT INTO admins (username, password) 
+            VALUES ('admin', ?)
+        ''', (hash_password('admin123'),))
+        print("Created default admin account")
     
     conn.commit()
     conn.close()
@@ -86,6 +108,16 @@ def login_required(f):
     def decorated_function(*args, **kwargs):
         if 'admin_logged_in' not in session:
             return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def api_key_required(f):
+    """Decorator to require API key for client routes."""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        provided_key = request.headers.get('X-API-Key')
+        if provided_key != API_KEY:
+            return jsonify({'error': 'Invalid or missing API key'}), 401
         return f(*args, **kwargs)
     return decorated_function
 
@@ -105,12 +137,11 @@ def login():
         
         conn = get_db()
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM admins WHERE username = ? AND password = ?', 
-                      (username, password))
+        cursor.execute('SELECT * FROM admins WHERE username = ?', (username,))
         admin = cursor.fetchone()
         conn.close()
         
-        if admin:
+        if admin and admin['password'] == hash_password(password):
             session['admin_logged_in'] = True
             session['admin_username'] = username
             return redirect(url_for('dashboard'))
@@ -206,6 +237,7 @@ def get_active_sessions():
 # API endpoints for Windows client to send data
 
 @app.route('/api/client/login', methods=['POST'])
+@api_key_required
 def client_login():
     """Record a user login from Windows client."""
     data = request.json
@@ -229,6 +261,7 @@ def client_login():
     return jsonify({'session_id': session_id, 'status': 'success'})
 
 @app.route('/api/client/logout', methods=['POST'])
+@api_key_required
 def client_logout():
     """Record a user logout from Windows client."""
     data = request.json
@@ -264,6 +297,7 @@ def client_logout():
     return jsonify({'error': 'Session not found'}), 404
 
 @app.route('/api/client/application', methods=['POST'])
+@api_key_required
 def log_application():
     """Log an application being used."""
     data = request.json
@@ -287,6 +321,7 @@ def log_application():
     return jsonify({'status': 'success'})
 
 @app.route('/api/client/website', methods=['POST'])
+@api_key_required
 def log_website():
     """Log a website being visited."""
     data = request.json
@@ -309,6 +344,18 @@ def log_website():
     
     return jsonify({'status': 'success'})
 
+@app.route('/api/get-client-key')
+@login_required
+def get_client_key():
+    """Admin endpoint to retrieve the API key for Windows clients."""
+    return jsonify({'api_key': API_KEY})
+
 if __name__ == '__main__':
     init_db()
+    print("\n" + "="*60)
+    print("PC LAB MONITOR - SERVER STARTED")
+    print("="*60)
+    print(f"API Key for Windows Clients: {API_KEY}")
+    print("(Share this key with Windows clients via CLIENT_API_KEY header)")
+    print("="*60 + "\n")
     app.run(host='0.0.0.0', port=5000, debug=True)

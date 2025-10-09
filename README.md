@@ -28,10 +28,13 @@ A Python Flask-based monitoring system for tracking Windows PC lab activities in
    - Login with default credentials:
      - Username: `admin`
      - Password: `admin123`
+   - **IMPORTANT**: Change the default password after first login for security
 
-3. **Get Your Server URL**
+3. **Get Your Server URL and API Key**
    - Copy the URL from your browser (e.g., `https://your-repl-name.username.repl.co`)
-   - You'll need this for the Windows clients
+   - After logging in, the dashboard will display the **API Key** - copy this key
+   - Alternative: Check the server console logs for the API Key
+   - You'll need both the URL and API Key for the Windows clients
 
 ### Setting Up Windows Clients on Lab PCs
 
@@ -52,6 +55,8 @@ A Python Flask-based monitoring system for tracking Windows PC lab activities in
    - Open `windows_client.py` in a text editor
    - Find line: `SERVER_URL = "http://YOUR_REPLIT_URL"`
    - Replace with your Replit URL: `SERVER_URL = "https://your-repl-name.username.repl.co"`
+   - Find line: `API_KEY = "YOUR_API_KEY_HERE"`
+   - Replace with the API key from step 3: `API_KEY = "your-actual-api-key"`
    - Save the file
 
 5. **Run the Client**
@@ -102,12 +107,19 @@ When you're ready to move to your local lab PC with SQL Server Express:
 
 3. **Recreate tables** in SQL Server using the same schema
 
-## Security Notes
+## Security Features
 
-- **Change default admin password** in production
-- Use HTTPS when deploying to production
-- Consider implementing proper password hashing (currently using plain text for MVP)
-- Add authentication tokens for Windows clients in production
+- **Password Hashing**: Admin passwords are hashed using SHA-256
+- **API Key Authentication**: Windows clients must provide a valid API key to send data
+- **Session Management**: Admin sessions are secured with Flask session management
+- **Default Credentials**: Username: `admin`, Password: `admin123` (change after first login)
+
+## Security Best Practices
+
+- **Change default admin password** immediately after first login
+- **Keep API Key secure** - only share with trusted Windows clients
+- **Use HTTPS** in production (Replit provides this automatically)
+- **Rotate API Key** if compromised by updating CLIENT_API_KEY environment variable
 
 ## Troubleshooting
 
