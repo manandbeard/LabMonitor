@@ -35,10 +35,32 @@ A Python Flask-based monitoring system for tracking Windows PC lab activities in
    - After logging in, the dashboard will display the **API Key** - copy this key
    - Alternative: Check the server console logs for the API Key
    - You'll need both the URL and API Key for the Windows clients
-   - **Important**: To prevent the API key from changing on server restart:
-     1. Go to Replit "Secrets" tool (lock icon in left sidebar)
-     2. Add a secret: `CLIENT_API_KEY` with the API key value
-     3. This ensures the same key works even after server restarts
+   - The server writes the key to `client_api.key` so it persists across restarts
+   - **Important**: If you prefer to manage the key manually, set the environment variable `CLIENT_API_KEY`
+     or update `client_api.key` with the desired value
+
+### Running the Flask Server on a Local PC
+
+If you are hosting the server on your own computer instead of Replit:
+
+1. **Create a virtual environment (recommended)**
+   ```bash
+   python -m venv .venv
+   .venv\\Scripts\\activate  # On Windows
+   source .venv/bin/activate    # On macOS/Linux
+   ```
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Launch the server**
+   ```bash
+   python app.py
+   ```
+4. **Optional configuration**
+   - Set `SESSION_SECRET` to a long random string to secure admin sessions
+   - Set `CLIENT_API_KEY` if you want to use a custom API key instead of the auto-generated one
+   - Set `FLASK_DEBUG=1` only when you are actively debugging the server
 
 ### Setting Up Windows Clients on Lab PCs
 
@@ -123,7 +145,8 @@ When you're ready to move to your local lab PC with SQL Server Express:
 - **Change default admin password** immediately after first login
 - **Keep API Key secure** - only share with trusted Windows clients
 - **Use HTTPS** in production (Replit provides this automatically)
-- **Rotate API Key** if compromised by updating CLIENT_API_KEY environment variable
+- **Rotate the API key** by updating `CLIENT_API_KEY` or `client_api.key` and distributing the new key to clients
+- **Set a unique `SESSION_SECRET`** environment variable before deployment so admin cookies are protected
 
 ## Troubleshooting
 

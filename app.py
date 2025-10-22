@@ -6,13 +6,37 @@ import os
 from functools import wraps
 import hashlib
 import secrets
+from pathlib import Path
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
 CORS(app)
 
 DATABASE = 'pc_lab_monitor.db'
-API_KEY = os.environ.get('CLIENT_API_KEY', secrets.token_urlsafe(32))
+API_KEY_PATH = Path(os.environ.get('CLIENT_API_KEY_PATH', 'client_api.key'))
+
+
+def load_api_key():
+    """Retrieve a stable API key for Windows clients."""
+    env_key = os.environ.get('CLIENT_API_KEY')
+    if env_key:
+        return env_key
+
+    if API_KEY_PATH.exists():
+        stored_key = API_KEY_PATH.read_text(encoding='utf-8').strip()
+        if stored_key:
+            return stored_key
+
+    generated_key = secrets.token_urlsafe(32)
+    try:
+        API_KEY_PATH.write_text(generated_key, encoding='utf-8')
+        API_KEY_PATH.chmod(0o600)
+    except OSError as exc:
+        print(f"Warning: Could not persist API key to {API_KEY_PATH}: {exc}")
+    return generated_key
+
+
+API_KEY = load_api_key()
 
 def hash_password(password):
     """Hash a password using SHA-256."""
@@ -352,12 +376,19 @@ def get_client_key():
     """Admin endpoint to retrieve the API key for Windows clients."""
     return jsonify({'api_key': API_KEY})
 
+@app.before_first_request
+def ensure_database_initialized():
+    """Guarantee database tables exist before handling requests."""
+    init_db()
+
+
 if __name__ == '__main__':
     init_db()
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("PC LAB MONITOR - SERVER STARTED")
-    print("="*60)
+    print("=" * 60)
     print(f"API Key for Windows Clients: {API_KEY}")
     print("(Share this key with Windows clients via CLIENT_API_KEY header)")
-    print("="*60 + "\n")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    print("=" * 60 + "\n")
+    debug_mode = os.environ.get('FLASK_DEBUG', '0') == '1'
+    app.run(host='0.0.0.0', port=5000, debug=debug_mode)
