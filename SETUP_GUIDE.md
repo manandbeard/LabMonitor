@@ -16,14 +16,14 @@
 ### Step 3: Get Your Configuration Details
 After logging in, you'll see:
 1. **Server URL** - Copy from your browser address bar (e.g., `https://yourapp.replit.dev`)
-2. **API Key** - Displayed at the top of the dashboard
+2. **API Key** - Displayed at the top of the dashboard (also stored in `client_api.key` on the server)
 
 ### Step 4: Save API Key (Prevents Reset on Restart)
-1. Click the **Secrets** tool (🔒 lock icon) in Replit's left sidebar
-2. Add a new secret:
+1. The key is saved automatically to `client_api.key` in your project so it persists across restarts
+2. (Recommended on Replit) Add the key to the **Secrets** tool (🔒 lock icon)
    - Key: `CLIENT_API_KEY`
    - Value: [paste the API key from dashboard]
-3. Click "Add Secret"
+3. Click "Add Secret" so you can rotate the key easily in the future
 
 ### Step 5: Setup Windows Clients
 On each lab PC:
@@ -66,6 +66,23 @@ On each lab PC:
    - Press `Win + R`, type `shell:startup`, press Enter
    - Create a shortcut to `windows_client.py` in that folder
    - The client will now start automatically when the PC boots
+
+### Running the Server on a Local PC
+
+If you prefer to host the Flask server on your own computer instead of Replit:
+
+1. Install Python 3.10+ on the server PC
+2. Open a terminal in the project folder and run:
+   ```bash
+   python -m venv .venv
+   .venv\\Scripts\\activate  # Windows
+   pip install -r requirements.txt
+   python app.py
+   ```
+3. Set environment variables before launching when needed:
+   - `SESSION_SECRET` for securing admin logins
+   - `CLIENT_API_KEY` to supply your own key (otherwise `client_api.key` is used)
+   - `FLASK_DEBUG=1` only when troubleshooting
 
 ## ✅ Verification
 
@@ -115,6 +132,7 @@ On each lab PC:
 - **Default password**: Change immediately after first login
 - **API Key**: Keep secure, only share with trusted lab PCs
 - **HTTPS**: Replit provides secure connections automatically
+- **Session secret**: Set the `SESSION_SECRET` environment variable on the server to protect admin logins
 - **Password Storage**: All passwords are hashed with SHA-256
 
 ## 📝 Next Steps
